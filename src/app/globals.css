@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: oklch(0.976 0.005 85);
+  --bg-surface: oklch(0.992 0.003 85);
+  --bg-inset: oklch(0.946 0.008 85);
+  --bg-code: oklch(0.175 0.014 255);
+  --ink-primary: oklch(0.185 0.015 255);
+  --ink-secondary: oklch(0.41 0.013 255);
+  --ink-muted: oklch(0.55 0.01 255);
+  --ink-inverse: oklch(0.965 0.005 85);
+  --border-hairline: oklch(0.875 0.009 85);
+  --border-strong: oklch(0.75 0.014 255);
+  --accent-cobalt: oklch(0.46 0.19 258);
+  --accent-cobalt-hover: oklch(0.40 0.20 258);
+  --accent-cobalt-soft: oklch(0.94 0.032 258);
+  --accent-amber: oklch(0.62 0.16 58);
+  --accent-amber-soft: oklch(0.95 0.04 70);
+  --accent-emerald: oklch(0.50 0.15 152);
+  --accent-emerald-soft: oklch(0.94 0.04 152);
+  --accent-crimson: oklch(0.53 0.19 24);
+  --accent-crimson-soft: oklch(0.95 0.04 24);
+  --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@theme inline {
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  text-wrap: pretty;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+.drafting-grid {
+  background-image:
+    linear-gradient(to right, oklch(0.875 0.009 85 / 0.45) 1px, transparent 1px),
+    linear-gradient(to bottom, oklch(0.875 0.009 85 / 0.45) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.card-lift {
+  transition:
+    transform 240ms var(--ease-expo-out),
+    opacity 200ms var(--ease-expo-out);
+}
+
+.card-lift:hover {
+  transform: translateY(-2px);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
