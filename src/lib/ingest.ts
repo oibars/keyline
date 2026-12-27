@@ -4,6 +4,7 @@ import type {
   BlueprintCategory,
   DesignTokens,
   DomAnatomy,
+  LayoutArchetype,
   StateSpec,
   UxTradeoffs,
 } from "./types";
@@ -134,9 +135,7 @@ export async function extractDomSignalsFromUrl(rawUrl: string): Promise<Extracte
     .slice(0, 80_000);
 
   const cssVars = Array.from(
-    new Set(
-      (inlineCss.match(/--[a-zA-Z0-9-_]+\s*:\s*[^;}{]{1,60}/g) ?? []).slice(0, 30)
-    )
+    new Set((inlineCss.match(/--[a-zA-Z0-9-_]+\s*:\s*[^;}{]{1,60}/g) ?? []).slice(0, 30))
   );
 
   const fontHints = Array.from(
@@ -181,6 +180,43 @@ function slugify(input: string): string {
     .slice(0, 48);
 }
 
+function normalizeParsedTokens(raw: unknown, fallback: DesignTokens): DesignTokens {
+  if (!raw || typeof raw !== "object") return fallback;
+  const obj = raw as Record<string, unknown>;
+  if (Array.isArray(obj.palette_oklch) && obj.palette_oklch.length >= 3) {
+    return {
+      ...fallback,
+      ...(obj as Partial<DesignTokens>),
+    };
+  }
+  const palette: DesignTokens["palette_oklch"] = [];
+  for (const [k, v] of Object.entries(obj)) {
+    if (typeof v === "string" && v.includes("oklch(") && !v.includes("gradient")) {
+      palette.push({
+        role: k.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+        value: v.trim(),
+        usage: `Extracted ${k.replace(/_/g, " ")} token`,
+      });
+    }
+  }
+  return {
+    ...fallback,
+    palette_oklch: palette.length >= 3 ? palette.slice(0, 6) : fallback.palette_oklch,
+  };
+}
+
+function normalizeParsedDom(raw: unknown, fallback: DomAnatomy): DomAnatomy {
+  if (!raw || typeof raw !== "object") return fallback;
+  const obj = raw as Record<string, unknown>;
+  if (Array.isArray(obj.regions) && obj.regions.length > 0) {
+    return {
+      ...fallback,
+      ...(obj as Partial<DomAnatomy>),
+    };
+  }
+  return fallback;
+}
+
 function buildFallbackBlueprint(
   signals: ExtractedDomSignals,
   category: BlueprintCategory
@@ -194,7 +230,7 @@ function buildFallbackBlueprint(
     palette_oklch: [
       { role: "Canvas", value: "oklch(0.975 0.005 250)", usage: "Primary page ground" },
       { role: "Surface", value: "oklch(0.955 0.007 250)", usage: "Elevated cards and side panels" },
-      { role: "Ink", value: "oklch(0.19 0.014 255)", usage: "Primary copy and display headlines" },
+      { role: "Ink Primary", value: "oklch(0.19 0.014 255)", usage: "Primary copy and display headlines" },
       { role: "Accent", value: "oklch(0.52 0.18 258)", usage: "Primary CTA and active focus indicators" },
     ],
     typography: {
@@ -242,7 +278,7 @@ function buildFallbackBlueprint(
     {
       state: "default",
       behavior: `Displays "${headline}" with immediate primary action (${signals.ctas[0] || "Get started"}) above the fold.`,
-      copy_rule: "Lead with concrete product action and measurable proof rather than generic marketing slogans.",
+      copy_rule: "Lead with concrete product action and measurable proof.",
       visual_cue: "High-contrast primary button paired with muted hairline secondary controls.",
       skeleton_snippet: `<section class="mx-auto max-w-6xl px-6 py-16">\n  <h1 class="text-4xl font-semibold tracking-tight">${headline}</h1>\n</section>`,
     },
@@ -301,25 +337,17 @@ function buildFallbackBlueprint(
   const layoutSkeleton = `<div class="min-h-screen bg-[oklch(0.975_0.005_250)] text-[oklch(0.19_0.014_255)]">
   <header class="sticky top-0 z-30 border-b border-black/10 backdrop-blur">
     <div class="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
-      <span class="font-semibold tracking-tight">Brand</span>
-      <nav class="hidden items-center gap-6 text-sm md:flex">
-        <a href="#features">Features</a>
-        <a href="#pricing">Pricing</a>
-        <a href="#docs">Docs</a>
-      </nav>
-      <button class="rounded-lg bg-[oklch(0.52_0.18_258)] px-3.5 py-1.5 text-sm font-medium text-white">Primary CTA</button>
+      <span class="font-semibold tracking-tight">${sourceName} Pattern</span>
+      <button class="rounded-lg bg-[oklch(0.52_0.18_258)] px-3.5 py-1.5 text-sm font-medium text-white">${signals.ctas[0] || "Primary CTA"}</button>
     </div>
   </header>
-  <main class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-    <section class="max-w-2xl space-y-4">
-      <h1 class="text-4xl font-semibold tracking-tight text-balance">Concrete product value proposition</h1>
-      <p class="text-base opacity-75">One verifiable sentence explaining what ships and how fast.</p>
-    </section>
-    <section class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      <article class="rounded-xl border border-black/10 p-5">Slot 01</article>
-      <article class="rounded-xl border border-black/10 p-5">Slot 02</article>
-      <article class="rounded-xl border border-black/10 p-5">Slot 03</article>
-    </section>
+  <main class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+    <h1 class="text-3xl font-semibold tracking-tight text-balance">${headline}</h1>
+    <div class="mt-8 grid gap-4 sm:grid-cols-3">
+      <div class="rounded-xl border border-black/10 p-5">Primary region</div>
+      <div class="rounded-xl border border-black/10 p-5">Supporting region</div>
+      <div class="rounded-xl border border-black/10 p-5">Action region</div>
+    </div>
   </main>
 </div>`;
 
@@ -333,19 +361,17 @@ function buildFallbackBlueprint(
 ## OKLCH Color System
 ${designTokens.palette_oklch.map((s) => `- **${s.role}:** \`${s.value}\` — ${s.usage}`).join("\n")}
 
-## Typography & Rhythm
+## Typography & Motion
 - **Display:** ${designTokens.typography.display}
 - **Body:** ${designTokens.typography.body}
 - **Mono:** ${designTokens.typography.mono}
-- **Spacing:** ${designTokens.spacing_rhythm}
 - **Motion:** ${designTokens.motion_spec}
 
 ## Required States
 ${states.map((s) => `- **${s.state}:** ${s.behavior}`).join("\n")}
 `;
 
-  const screenshotUrl = `https://image.thum.io/get/width/1440/crop/900/noanimate/${signals.url}`;
-  const mobileScreenshotUrl = `https://image.thum.io/get/width/390/crop/844/noanimate/${signals.url}`;
+  const screenshotUrl = signals.ogImage || "";
 
   return {
     id,
@@ -362,8 +388,8 @@ ${states.map((s) => `- **${s.state}:** ${s.behavior}`).join("\n")}
     dom_anatomy: domAnatomy,
     layout_skeleton: layoutSkeleton,
     design_md: designMd,
-    desktop_screenshot_url: signals.ogImage || screenshotUrl,
-    mobile_screenshot_url: mobileScreenshotUrl,
+    desktop_screenshot_url: screenshotUrl,
+    mobile_screenshot_url: screenshotUrl,
     states,
     tags: [
       category,
@@ -372,6 +398,11 @@ ${states.map((s) => `- **${s.state}:** ${s.behavior}`).join("\n")}
       "live-ingest",
     ],
     is_public: true,
+    theme_mode: "light",
+    industry: "SaaS & Web",
+    layout_archetype: "split-hero",
+    has_live_capture: Boolean(screenshotUrl),
+    quality_score: 91,
     captured_at: new Date().toISOString(),
   };
 }
@@ -380,6 +411,7 @@ export async function ingestLiveUrl(input: {
   url: string;
   category?: BlueprintCategory;
   note?: string;
+  screenshotDataUrl?: string;
 }): Promise<Blueprint> {
   const signals = await extractDomSignalsFromUrl(input.url);
   const requestedCategory: BlueprintCategory = input.category ?? "editorial-landing";
@@ -392,40 +424,37 @@ export async function ingestLiveUrl(input: {
 
   try {
     const prompt = `You are a Principal UX Systems Architect extracting an executable UX blueprint for AI coding agents from live DOM signals.
-Return STRICT JSON matching this exact shape (no markdown code fences, raw JSON only):
+Return STRICT JSON matching this exact shape (no markdown fences):
 {
   "title": "Brand — concise pattern title (max 58 chars)",
   "source_name": "Clean brand name",
-  "category": "one of: ai-agentic | saas-dashboard | pricing-conversion | onboarding-flow | navigation-command | booking-intake | developer-docs | editorial-landing",
-  "summary": "2 crisp sentences explaining the UX pattern and why it works (zero AI-slop buzzwords)",
-  "ux_tradeoffs": {
-    "when_to_use": ["2-3 concrete cases"],
-    "breaks_when": ["2-3 concrete failure conditions"],
-    "conversion_mechanics": ["2-3 concrete mechanics"]
-  },
+  "category": "one of: ai-agentic | saas-dashboard | pricing-conversion | onboarding-flow | navigation-command | booking-intake | developer-docs | fintech-billing | data-tables | forms-settings | mobile-patterns | editorial-landing",
+  "industry": "e.g. AI & Agents, Developer Tools, Fintech & Payments, Productivity, E-Commerce, Healthcare",
+  "theme_mode": "light | dark",
+  "layout_archetype": "agent-stream | command-workspace | pricing-matrix | bento-dashboard | booking-calendar | docs-rail | data-table | onboarding-checklist | checkout-flow | settings-panel | mobile-sheet | split-hero",
+  "summary": "2 crisp concrete sentences explaining the UX pattern (zero AI-slop words)",
+  "ux_tradeoffs": {"when_to_use": ["..."], "breaks_when": ["..."], "conversion_mechanics": ["..."]},
   "design_tokens": {
     "palette_oklch": [
       {"role": "Canvas", "value": "oklch(...)", "usage": "..."},
       {"role": "Surface", "value": "oklch(...)", "usage": "..."},
-      {"role": "Ink", "value": "oklch(...)", "usage": "..."},
+      {"role": "Ink Primary", "value": "oklch(...)", "usage": "..."},
       {"role": "Accent", "value": "oklch(...)", "usage": "..."}
     ],
     "typography": {"display": "...", "body": "...", "mono": "...", "scale_notes": "..."},
     "spacing_rhythm": "...",
     "radii": "...",
-    "motion_spec": "transform and opacity only, expo-out easing...",
+    "motion_spec": "transform and opacity only, expo-out easing",
     "surface_elevation": "..."
   },
   "dom_anatomy": {
-    "regions": [
-      {"slot": "...", "role": "...", "selector_hint": "...", "layout_rule": "...", "responsive_behavior": "..."}
-    ],
+    "regions": [{"slot": "...", "role": "...", "selector_hint": "...", "layout_rule": "...", "responsive_behavior": "..."}],
     "landmark_count": 5,
     "interactive_elements": 24,
     "density_score": "compact | balanced | spacious"
   },
-  "layout_skeleton": "Clean de-branded Tailwind HTML skeleton (no proprietary logos or brand copy)",
-  "design_md": "Complete ready-to-paste DESIGN.md for coding agents",
+  "layout_skeleton": "Clean de-branded Tailwind HTML wireframe",
+  "design_md": "Complete ready-to-paste DESIGN.md",
   "states": [
     {"state": "default", "behavior": "...", "copy_rule": "...", "visual_cue": "...", "skeleton_snippet": "..."},
     {"state": "empty", "behavior": "...", "copy_rule": "...", "visual_cue": "...", "skeleton_snippet": "..."},
@@ -440,6 +469,13 @@ Return STRICT JSON matching this exact shape (no markdown code fences, raw JSON 
 Live DOM signals from ${signals.url}:
 ${JSON.stringify({ ...signals, user_focus: input.note || "" }, null, 2)}`;
 
+    const content: Array<{ type: "text"; text: string } | { type: "image_url"; image_url: { url: string } }> = [
+      { type: "text", text: prompt },
+    ];
+    if (input.screenshotDataUrl && input.screenshotDataUrl.startsWith("data:image/")) {
+      content.push({ type: "image_url", image_url: { url: input.screenshotDataUrl } });
+    }
+
     const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -452,7 +488,7 @@ ${JSON.stringify({ ...signals, user_focus: input.note || "" }, null, 2)}`;
         model: "google/gemini-3.8-flash",
         temperature: 0.2,
         response_format: { type: "json_object" },
-        messages: [{ role: "user", content: prompt }],
+        messages: [{ role: "user", content }],
       }),
     });
 
@@ -469,10 +505,13 @@ ${JSON.stringify({ ...signals, user_focus: input.note || "" }, null, 2)}`;
         title: parsed.title || fallback.title,
         source_name: parsed.source_name || fallback.source_name,
         category: (parsed.category as BlueprintCategory) || fallback.category,
+        industry: parsed.industry || fallback.industry,
+        theme_mode: parsed.theme_mode === "dark" ? "dark" : "light",
+        layout_archetype: (parsed.layout_archetype as LayoutArchetype) || fallback.layout_archetype,
         summary: parsed.summary || fallback.summary,
         ux_tradeoffs: parsed.ux_tradeoffs || fallback.ux_tradeoffs,
-        design_tokens: parsed.design_tokens || fallback.design_tokens,
-        dom_anatomy: parsed.dom_anatomy || fallback.dom_anatomy,
+        design_tokens: normalizeParsedTokens(parsed.design_tokens, fallback.design_tokens),
+        dom_anatomy: normalizeParsedDom(parsed.dom_anatomy, fallback.dom_anatomy),
         layout_skeleton: parsed.layout_skeleton || fallback.layout_skeleton,
         design_md: parsed.design_md || fallback.design_md,
         states:
@@ -487,7 +526,7 @@ ${JSON.stringify({ ...signals, user_focus: input.note || "" }, null, 2)}`;
       return upsertBlueprint(merged);
     }
   } catch {
-    // Fall back deterministically to DOM-extracted blueprint
+    // Deterministic fallback
   }
 
   return upsertBlueprint(fallback);

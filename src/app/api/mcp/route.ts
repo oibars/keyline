@@ -15,9 +15,10 @@ export async function GET() {
   return NextResponse.json(
     {
       name: "keyline-ux-mcp",
-      version: "1.0.0",
+      version: "2.0.0",
       transport: "streamable-http",
       endpoint: "https://ux.ibars.com/api/mcp",
+      tool_count: MCP_TOOLS.length,
       tools: MCP_TOOLS.map((t) => ({ name: t.name, description: t.description })),
     },
     { headers: CORS_HEADERS }
@@ -27,12 +28,10 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-
     if (Array.isArray(body)) {
       const results = await Promise.all(body.map((item) => handleMcpRpc(item)));
       return NextResponse.json(results, { headers: CORS_HEADERS });
     }
-
     const result = await handleMcpRpc(body);
     return NextResponse.json(result, { headers: CORS_HEADERS });
   } catch (err) {

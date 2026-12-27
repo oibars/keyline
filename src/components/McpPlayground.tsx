@@ -16,26 +16,61 @@ const CURSOR_JSON = `{
 
 const PRESET_CALLS = [
   {
-    label: "tools/list",
+    label: "tools/list (10 tools)",
     payload: { jsonrpc: "2.0", id: 1, method: "tools/list", params: {} },
   },
   {
-    label: "search_patterns (pricing)",
+    label: "search_patterns (agent diff)",
     payload: {
       jsonrpc: "2.0",
       id: 2,
       method: "tools/call",
       params: {
         name: "search_patterns",
-        arguments: { query: "pricing", limit: 3 },
+        arguments: { query: "diff", theme: "dark", limit: 4 },
       },
+    },
+  },
+  {
+    label: "search_flows (onboarding)",
+    payload: {
+      jsonrpc: "2.0",
+      id: 3,
+      method: "tools/call",
+      params: {
+        name: "search_flows",
+        arguments: { query: "onboarding", limit: 4 },
+      },
+    },
+  },
+  {
+    label: "compare_blueprints",
+    payload: {
+      jsonrpc: "2.0",
+      id: 4,
+      method: "tools/call",
+      params: {
+        name: "compare_blueprints",
+        arguments: {
+          ids: ["stripe-pricing-matrix", "linear-pricing-tiers"],
+        },
+      },
+    },
+  },
+  {
+    label: "list_collections",
+    payload: {
+      jsonrpc: "2.0",
+      id: 5,
+      method: "tools/call",
+      params: { name: "list_collections", arguments: {} },
     },
   },
   {
     label: "get_state_matrix (empty)",
     payload: {
       jsonrpc: "2.0",
-      id: 3,
+      id: 6,
       method: "tools/call",
       params: {
         name: "get_state_matrix",
@@ -44,14 +79,14 @@ const PRESET_CALLS = [
     },
   },
   {
-    label: "get_blueprint (cursor)",
+    label: "get_blueprint (+Tailwind v4)",
     payload: {
       jsonrpc: "2.0",
-      id: 4,
+      id: 7,
       method: "tools/call",
       params: {
         name: "get_blueprint",
-        arguments: { id: "cursor-agent-composer" },
+        arguments: { id: "claude-artifact-split-canvas", include_exports: true },
       },
     },
   },
@@ -85,7 +120,7 @@ export function McpPlayground() {
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <div className="max-w-3xl">
         <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--accent-cobalt)]">
-          Model Context Protocol · Streamable HTTP
+          Model Context Protocol · Streamable HTTP v2
         </span>
         <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
           Connect Gemini, Hermes &amp; Coding Agents to Keyline
@@ -95,11 +130,10 @@ export function McpPlayground() {
           <code className="rounded bg-[var(--bg-inset)] px-1.5 py-0.5 font-mono text-xs text-[var(--ink-primary)]">
             https://ux.ibars.com/api/mcp
           </code>{" "}
-          — Zero OAuth friction. Exposes 5 executable UX tools over standard JSON-RPC 2.0.
+          — Exposes 10 agent tools across 1,800+ blueprints, 25 user flows, collections, live URL capture, and closed-loop visual critique.
         </p>
       </div>
 
-      {/* Agent Connection Cards */}
       <div className="mt-6 grid gap-4 lg:grid-cols-3">
         <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
           <div className="flex items-center justify-between gap-2">
@@ -132,12 +166,11 @@ export function McpPlayground() {
         </div>
       </div>
 
-      {/* Live Interactive RPC Tester */}
       <div className="mt-8 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Terminal className="h-4 w-4 text-[var(--accent-cobalt)]" />
-            <h2 className="text-lg font-bold">Live MCP Playground</h2>
+            <h2 className="text-lg font-bold">Live 10-Tool MCP Playground</h2>
           </div>
           <span className="font-mono text-xs text-[var(--ink-muted)]">
             POST /api/mcp · Real Neon Postgres response
@@ -172,7 +205,7 @@ export function McpPlayground() {
             <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
               JSON-RPC Request
             </p>
-            <pre className="mt-2 max-h-80 overflow-auto rounded-lg bg-[var(--bg-code)] p-4 font-mono text-xs text-[oklch(0.92_0.008_255)]">
+            <pre className="mt-2 max-h-96 overflow-auto rounded-lg bg-[var(--bg-code)] p-4 font-mono text-xs text-[oklch(0.92_0.008_255)]">
               <code>{JSON.stringify(PRESET_CALLS[selectedIdx].payload, null, 2)}</code>
             </pre>
           </div>
@@ -180,7 +213,7 @@ export function McpPlayground() {
             <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
               Live Response
             </p>
-            <pre className="mt-2 max-h-80 overflow-auto rounded-lg bg-[var(--bg-code)] p-4 font-mono text-xs text-[oklch(0.86_0.08_152)]">
+            <pre className="mt-2 max-h-96 overflow-auto rounded-lg bg-[var(--bg-code)] p-4 font-mono text-xs text-[oklch(0.86_0.08_152)]">
               <code>
                 {output || "Click any preset button above to execute a live MCP call."}
               </code>

@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
   AlertCircle,
   AlertTriangle,
   CheckCircle2,
+  ExternalLink,
   Globe,
   Image as ImageIcon,
   Info,
@@ -12,6 +14,7 @@ import {
   Upload,
 } from "lucide-react";
 import type { Blueprint, CritiqueRecord } from "@/lib/types";
+import { CopyButton } from "./CopyButton";
 
 interface CritiqueWorkbenchProps {
   blueprints: Blueprint[];
@@ -95,6 +98,12 @@ export function CritiqueWorkbench({
     }
   }
 
+  const activeMarkdown = activeCritique
+    ? `# Keyline Critique — ${activeCritique.target_label} (${activeCritique.score}/100)\n\n${activeCritique.summary}\n\n${activeCritique.findings
+        .map((f, i) => `${i + 1}. **[${f.severity.toUpperCase()} · ${f.dimension}]** ${f.issue}\n   - Fix: ${f.fix}`)
+        .join("\n")}\n\nPermalink: https://ux.ibars.com/critique/${activeCritique.id}`
+    : "";
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <div className="max-w-3xl">
@@ -106,13 +115,11 @@ export function CritiqueWorkbench({
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
           Drop a screenshot or paste a staging URL, pick up to 3 Keyline references, and get
-          severity-ranked fixes across hierarchy, spacing, OKLCH contrast, type wrap, missing
-          states, and 390px mobile reflow.
+          severity-ranked fixes with shareable permalinks and PR-ready Markdown.
         </p>
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.05fr_1.25fr] lg:items-start">
-        {/* Audit Form */}
         <form
           onSubmit={handleRunCritique}
           className="space-y-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5"
@@ -190,11 +197,9 @@ export function CritiqueWorkbench({
           </div>
 
           <div>
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
-                Benchmark References ({selectedRefs.length}/3)
-              </span>
-            </div>
+            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
+              Benchmark References ({selectedRefs.length}/3)
+            </span>
             <div className="mt-2 flex max-h-44 flex-wrap gap-1.5 overflow-y-auto rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-2.5">
               {blueprints.map((bp) => {
                 const picked = selectedRefs.includes(bp.id);
@@ -244,15 +249,21 @@ export function CritiqueWorkbench({
           </button>
         </form>
 
-        {/* Critique Report Panel */}
         <div className="space-y-5">
           {activeCritique ? (
             <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6">
               <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
                 <div>
-                  <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
-                    Audit Report · {activeCritique.id}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-[var(--ink-muted)]">
+                    <span>Audit · {activeCritique.id}</span>
+                    <Link
+                      href={`/critique/${activeCritique.id}`}
+                      className="inline-flex items-center gap-1 text-[var(--accent-cobalt)] hover:underline"
+                    >
+                      <span>Permalink</span>
+                      <ExternalLink className="h-3 w-3" />
+                    </Link>
+                  </div>
                   <h2 className="mt-1 text-xl font-bold text-[var(--ink-primary)]">
                     {activeCritique.target_label}
                   </h2>
@@ -263,14 +274,12 @@ export function CritiqueWorkbench({
                   )}
                 </div>
 
-                <div className="flex flex-col items-end">
+                <div className="flex flex-col items-end gap-2">
                   <span className="font-mono text-3xl font-bold text-[var(--ink-primary)]">
                     {activeCritique.score}
                     <span className="text-sm font-normal text-[var(--ink-muted)]">/100</span>
                   </span>
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
-                    UX Craft Score
-                  </span>
+                  <CopyButton text={activeMarkdown} label="Copy PR MD" />
                 </div>
               </div>
 
@@ -288,10 +297,10 @@ export function CritiqueWorkbench({
                       : Info;
                   const sevColor =
                     finding.severity === "critical"
-                      ? "text-[var(--accent-crimson)] border-[var(--accent-crimson)]"
+                      ? "text-[var(--accent-crimson)] border-l-[var(--accent-crimson)]"
                       : finding.severity === "major"
-                      ? "text-[var(--accent-amber)] border-[var(--accent-amber)]"
-                      : "text-[var(--accent-cobalt)] border-[var(--accent-cobalt)]";
+                      ? "text-[var(--accent-amber)] border-l-[var(--accent-amber)]"
+                      : "text-[var(--accent-cobalt)] border-l-[var(--accent-cobalt)]";
 
                   return (
                     <div
@@ -343,19 +352,29 @@ export function CritiqueWorkbench({
               </h3>
               <div className="mt-2.5 divide-y divide-[var(--border-hairline)]">
                 {history.slice(0, 6).map((item) => (
-                  <button
+                  <div
                     key={item.id}
-                    type="button"
-                    onClick={() => setActiveCritique(item)}
-                    className="flex w-full items-center justify-between gap-3 py-2.5 text-left text-xs hover:text-[var(--accent-cobalt)]"
+                    className="flex items-center justify-between gap-3 py-2.5 text-xs"
                   >
-                    <span className="truncate font-medium text-[var(--ink-primary)]">
+                    <button
+                      type="button"
+                      onClick={() => setActiveCritique(item)}
+                      className="truncate text-left font-medium text-[var(--ink-primary)] hover:text-[var(--accent-cobalt)]"
+                    >
                       {item.target_label}
-                    </span>
-                    <span className="shrink-0 font-mono font-semibold text-[var(--ink-secondary)]">
-                      {item.score}/100
-                    </span>
-                  </button>
+                    </button>
+                    <div className="flex shrink-0 items-center gap-2 font-mono">
+                      <span className="font-semibold text-[var(--ink-secondary)]">
+                        {item.score}/100
+                      </span>
+                      <Link
+                        href={`/critique/${item.id}`}
+                        className="text-[var(--accent-cobalt)] hover:underline"
+                      >
+                        Share
+                      </Link>
+                    </div>
+                  </div>
                 ))}
               </div>
             </div>

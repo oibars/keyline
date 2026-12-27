@@ -14,11 +14,26 @@ const IngestSchema = z.object({
       "navigation-command",
       "booking-intake",
       "developer-docs",
+      "fintech-billing",
+      "data-tables",
+      "forms-settings",
+      "mobile-patterns",
       "editorial-landing",
     ])
     .optional(),
   note: z.string().max(400).optional(),
+  screenshotDataUrl: z.string().max(8_000_000).optional(),
 });
+
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type",
+};
+
+export async function OPTIONS() {
+  return new NextResponse(null, { status: 204, headers: CORS });
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -27,7 +42,7 @@ export async function POST(req: NextRequest) {
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues[0]?.message || "Invalid ingest payload" },
-        { status: 400 }
+        { status: 400, headers: CORS }
       );
     }
 
@@ -35,13 +50,14 @@ export async function POST(req: NextRequest) {
       url: parsed.data.url,
       category: parsed.data.category as BlueprintCategory | undefined,
       note: parsed.data.note,
+      screenshotDataUrl: parsed.data.screenshotDataUrl,
     });
 
-    return NextResponse.json({ blueprint }, { status: 201 });
+    return NextResponse.json({ blueprint }, { status: 201, headers: CORS });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Ingestion failed" },
-      { status: 400 }
+      { status: 400, headers: CORS }
     );
   }
 }

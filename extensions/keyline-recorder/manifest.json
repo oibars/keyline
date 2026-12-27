@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Keyline Flow & Blueprint Recorder",
+  "version": "1.0.0",
+  "description": "Capture any live or authenticated app screen into Keyline (ux.ibars.com) as an executable UX blueprint with OKLCH tokens and 6-state matrix.",
+  "permissions": ["activeTab", "scripting"],
+  "host_permissions": ["https://ux.ibars.com/*"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Capture to Keyline"
+  }
+}

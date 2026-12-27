@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Keyline Recorder</title>
+  <style>
+    body {
+      width: 320px;
+      margin: 0;
+      padding: 14px;
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background: oklch(0.976 0.005 85);
+      color: oklch(0.185 0.015 255);
+    }
+    h1 { font-size: 15px; margin: 0 0 4px; letter-spacing: -0.02em; }
+    p { font-size: 12px; margin: 0 0 12px; color: oklch(0.45 0.012 255); line-height: 1.4; }
+    label { display: block; font-size: 11px; font-weight: 600; margin: 8px 0 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+    select, input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 7px 9px;
+      border-radius: 7px;
+      border: 1px solid oklch(0.84 0.009 85);
+      background: oklch(0.992 0.003 85);
+      font-size: 12px;
+    }
+    button {
+      margin-top: 12px;
+      width: 100%;
+      padding: 9px 12px;
+      border: 0;
+      border-radius: 8px;
+      background: oklch(0.46 0.19 258);
+      color: #fff;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    #status { margin-top: 10px; font-size: 11px; font-family: ui-monospace, monospace; word-break: break-word; }
+    a { color: oklch(0.46 0.19 258); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>KEYLINE RECORDER</h1>
+  <p>Capture the active tab screenshot &amp; DOM directly into Keyline + MCP.</p>
+
+  <label for="category">Category</label>
+  <select id="category">
+    <option value="ai-agentic">AI &amp; Agentic UX</option>
+    <option value="saas-dashboard">SaaS Dashboards</option>
+    <option value="pricing-conversion">Pricing &amp; Paywalls</option>
+    <option value="onboarding-flow">Onboarding &amp; Auth</option>
+    <option value="navigation-command">Command &amp; Nav</option>
+    <option value="booking-intake">Booking &amp; Intake</option>
+    <option value="developer-docs">Developer &amp; Docs</option>
+    <option value="fintech-billing">Fintech &amp; Checkout</option>
+    <option value="data-tables">Data Grids &amp; Views</option>
+    <option value="forms-settings">Forms, RBAC &amp; Settings</option>
+    <option value="mobile-patterns">390px Mobile Craft</option>
+    <option value="editorial-landing">Editorial Product</option>
+  </select>
+
+  <label for="note">Focus Note</label>
+  <input id="note" type="text" placeholder="e.g. empty state + billing toggle" />
+
+  <button id="capture-btn" type="button">Capture Active Tab to Keyline</button>
+  <div id="status"></div>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -5,12 +5,14 @@
   --bg-surface: oklch(0.992 0.003 85);
   --bg-inset: oklch(0.946 0.008 85);
   --bg-code: oklch(0.175 0.014 255);
+  --bg-header: oklch(0.976 0.005 85 / 0.92);
   --ink-primary: oklch(0.185 0.015 255);
   --ink-secondary: oklch(0.41 0.013 255);
   --ink-muted: oklch(0.55 0.01 255);
   --ink-inverse: oklch(0.965 0.005 85);
   --border-hairline: oklch(0.875 0.009 85);
   --border-strong: oklch(0.75 0.014 255);
+  --grid-line: oklch(0.875 0.009 85 / 0.45);
   --accent-cobalt: oklch(0.46 0.19 258);
   --accent-cobalt-hover: oklch(0.40 0.20 258);
   --accent-cobalt-soft: oklch(0.94 0.032 258);
@@ -21,6 +23,30 @@
   --accent-crimson: oklch(0.53 0.19 24);
   --accent-crimson-soft: oklch(0.95 0.04 24);
   --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html[data-theme="dark"] {
+  --bg-canvas: oklch(0.155 0.011 258);
+  --bg-surface: oklch(0.195 0.012 258);
+  --bg-inset: oklch(0.130 0.010 258);
+  --bg-code: oklch(0.125 0.011 258);
+  --bg-header: oklch(0.155 0.011 258 / 0.92);
+  --ink-primary: oklch(0.945 0.006 250);
+  --ink-secondary: oklch(0.75 0.010 250);
+  --ink-muted: oklch(0.60 0.010 250);
+  --ink-inverse: oklch(0.155 0.011 258);
+  --border-hairline: oklch(0.28 0.012 258);
+  --border-strong: oklch(0.38 0.014 258);
+  --grid-line: oklch(0.28 0.012 258 / 0.45);
+  --accent-cobalt: oklch(0.66 0.175 256);
+  --accent-cobalt-hover: oklch(0.72 0.175 256);
+  --accent-cobalt-soft: oklch(0.25 0.055 258);
+  --accent-amber: oklch(0.75 0.15 65);
+  --accent-amber-soft: oklch(0.26 0.05 60);
+  --accent-emerald: oklch(0.70 0.145 154);
+  --accent-emerald-soft: oklch(0.24 0.045 152);
+  --accent-crimson: oklch(0.67 0.18 24);
+  --accent-crimson-soft: oklch(0.26 0.055 24);
 }
 
 @theme inline {
@@ -54,9 +80,9 @@ h4 {
 
 .drafting-grid {
   background-image:
-    linear-gradient(to right, oklch(0.875 0.009 85 / 0.45) 1px, transparent 1px),
-    linear-gradient(to bottom, oklch(0.875 0.009 85 / 0.45) 1px, transparent 1px);
-  background-size: 32px 32px;
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 
 .card-lift {

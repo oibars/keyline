@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getBlueprintById } from "@/lib/db";
+import { getBlueprintById, listCollections } from "@/lib/db";
 import { BlueprintInspector } from "@/components/BlueprintInspector";
 
 export const dynamic = "force-dynamic";
@@ -10,9 +10,12 @@ export default async function BlueprintDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const blueprint = await getBlueprintById(id);
+  const [blueprint, collections] = await Promise.all([
+    getBlueprintById(id),
+    listCollections(),
+  ]);
   if (!blueprint) {
     notFound();
   }
-  return <BlueprintInspector blueprint={blueprint} />;
+  return <BlueprintInspector blueprint={blueprint} collections={collections} />;
 }
